@@ -9,6 +9,7 @@ import stripeRouter from "./stripe";
 import coinsRouter from "./coins";
 import shopRouter from "./shop";
 import escapeRoomsRouter from "./escape-rooms";
+import nvoBelRouter from "./nvo-bel";
 
 const router: IRouter = Router();
 
@@ -22,5 +23,6 @@ router.use(stripeRouter);
 router.use(coinsRouter);
 router.use(shopRouter);
 router.use(escapeRoomsRouter);
+router.use("/nvo-bel", nvoBelRouter);
 
 export default router;

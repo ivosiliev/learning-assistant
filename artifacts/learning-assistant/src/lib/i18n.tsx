@@ -31,6 +31,9 @@ type Translations = {
   haveAccount: string;
   orContinueWith: string;
   comingSoon: string;
+  available: string;
+  startExam: string;
+  practiceTestsDesc: string;
   // Sidebar / Nav
   newChat: string;
   menu: string;
@@ -237,6 +240,9 @@ const translations: Record<Language, Translations> = {
     haveAccount: "Already have an account?",
     orContinueWith: "or continue with",
     comingSoon: "Coming soon",
+    available: "Available",
+    startExam: "Start exam",
+    practiceTestsDesc: "Simulate an official NVO exam with authentic structure and AI grading",
     newChat: "New Chat",
     menu: "Menu",
     dashboard: "Dashboard",
@@ -429,6 +435,9 @@ const translations: Record<Language, Translations> = {
     haveAccount: "Вече имаш акаунт?",
     orContinueWith: "или продължи с",
     comingSoon: "Очаквайте скоро",
+    available: "Активен",
+    startExam: "Стартирай изпит",
+    practiceTestsDesc: "Симулирай официален НВО изпит с автентична структура и AI оценяване",
     newChat: "Нов чат",
     menu: "Меню",
     dashboard: "Табло",
@@ -621,6 +630,9 @@ const translations: Record<Language, Translations> = {
     haveAccount: "Ya tienes una cuenta?",
     orContinueWith: "o continuar con",
     comingSoon: "Proximamente",
+    available: "Disponible",
+    startExam: "Iniciar examen",
+    practiceTestsDesc: "Simula un examen oficial con estructura auténtica y calificación AI",
     newChat: "Nuevo chat",
     menu: "Menú",
     dashboard: "Panel",

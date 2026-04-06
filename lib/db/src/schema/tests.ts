@@ -10,6 +10,7 @@ export const testSessionsTable = pgTable("test_sessions", {
   subject: varchar("subject", { length: 50 }),
   grade: integer("grade"),
   score: real("score"),
+  examType: varchar("exam_type", { length: 30 }).default("general"),
   completedAt: timestamp("completed_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
@@ -24,6 +25,9 @@ export const testQuestionsTable = pgTable("test_questions", {
   userAnswer: text("user_answer"),
   feedback: text("feedback"),
   isCorrect: boolean("is_correct"),
+  pointsMax: integer("points_max"),
+  pointsEarned: real("points_earned"),
+  taskNumber: integer("task_number"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

@@ -90,7 +90,7 @@ export function AppSidebar() {
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <SidebarMenuButton asChild isActive={location.startsWith("/test-mode")} className="rounded-xl h-11 data-[active=true]:bg-secondary/10 data-[active=true]:text-secondary data-[active=true]:font-semibold transition-all">
+                <SidebarMenuButton asChild isActive={location.startsWith("/test-mode") || location.startsWith("/nvo-bel")} className="rounded-xl h-11 data-[active=true]:bg-secondary/10 data-[active=true]:text-secondary data-[active=true]:font-semibold transition-all">
                   <Link href="/test-mode">
                     <FileText className="w-4 h-4" />
                     <span>{t.practiceTests}</span>
