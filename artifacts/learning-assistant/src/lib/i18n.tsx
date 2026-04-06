@@ -411,7 +411,7 @@ const translations: Record<Language, Translations> = {
   bg: {
     tagline: "✨ Бъдещето на ученето е тук",
     heroTitle1: "Твоят личен",
-    heroTitle2: "AI Учебен",
+    heroTitle2: "AI Учител",
     heroTitle3: "Асистент",
     heroDesc: "Усвой математика, науки, история и още с персонализирано AI обучение, умно генериране на тестове и мигновена помощ по 10 предмета.",
     getStarted: "Започни безплатно",
