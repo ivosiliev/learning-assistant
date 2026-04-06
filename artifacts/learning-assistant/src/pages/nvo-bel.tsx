@@ -10,7 +10,8 @@ import { Badge } from "@/components/ui/badge";
 import { Markdown } from "@/components/markdown";
 import {
   Loader2, BookOpen, Clock, CheckCircle2, XCircle, ChevronRight,
-  ChevronLeft, AlertTriangle, Trophy, BarChart3, FileText, PenLine, Star
+  ChevronLeft, AlertTriangle, Trophy, BarChart3, FileText, PenLine, Star,
+  Pencil, BookMarked
 } from "lucide-react";
 
 interface NVOQuestion {
@@ -125,7 +126,7 @@ function ExamIntro() {
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
         {[
-          { label: "26 задачи", sub: "в 2 части", icon: FileText },
+          { label: "25 задачи", sub: "в 2 части", icon: FileText },
           { label: "100 точки", sub: "максимален бал", icon: Star },
           { label: "75 мин.", sub: "Първа част", icon: Clock },
           { label: "90 мин.", sub: "Втора част", icon: Clock },
@@ -145,27 +146,38 @@ function ExamIntro() {
         </h2>
         <div className="space-y-3">
           <div className="p-4 bg-secondary/5 rounded-2xl border border-secondary/20">
-            <div className="font-bold text-secondary mb-2">Първа част – 75 минути (54 точки)</div>
-            <div className="space-y-1 text-sm text-muted-foreground">
+            <div className="font-bold text-secondary mb-3">Първа Ч А С Т – 75 минути (54 точки)</div>
+            <div className="space-y-1.5 text-sm text-muted-foreground">
               <div className="flex justify-between">
-                <span>Задачи 1–18: с избираем отговор (МС)</span>
-                <span className="font-bold text-foreground">18 × 2 т. = 36 т.</span>
+                <span>Задачи 1–12: четене с разбиране + граматика (МС)</span>
+                <span className="font-bold text-foreground">12 × 2 т. = 24 т.</span>
               </div>
               <div className="flex justify-between">
-                <span>Задачи 19–24: с кратък свободен отговор</span>
-                <span className="font-bold text-foreground">6 × 3 т. = 18 т.</span>
+                <span>Задачи 13–16: кратък свободен отговор</span>
+                <span className="font-bold text-foreground">4 × 1 т. = 4 т.</span>
+              </div>
+              <div className="flex justify-between items-center">
+                <span className="flex items-center gap-1.5">
+                  <span className="inline-block w-2 h-2 rounded-full bg-red-500" />
+                  Задача 17: корекция на 14 грешки
+                </span>
+                <span className="font-bold text-foreground">14 т.</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Задачи 18–23: литература (МС)</span>
+                <span className="font-bold text-foreground">6 × 2 т. = 12 т.</span>
               </div>
             </div>
           </div>
           <div className="p-4 bg-amber-50 dark:bg-amber-950/20 rounded-2xl border border-amber-200 dark:border-amber-800/50">
-            <div className="font-bold text-amber-700 dark:text-amber-400 mb-2">Втора част – 90 минути (46 точки)</div>
-            <div className="space-y-1 text-sm text-muted-foreground">
+            <div className="font-bold text-amber-700 dark:text-amber-400 mb-3">Втора Ч А С Т – 90 минути (46 точки)</div>
+            <div className="space-y-1.5 text-sm text-muted-foreground">
               <div className="flex justify-between">
-                <span>Задача 25: разширен свободен отговор (3–4 изр.)</span>
+                <span>Задача 24: разширен свободен отговор (3–4 изр.)</span>
                 <span className="font-bold text-foreground">6 т.</span>
               </div>
               <div className="flex justify-between">
-                <span>Задача 26: подробен преразказ</span>
+                <span>Задача 25: подробен преразказ на непознат текст</span>
                 <span className="font-bold text-foreground">40 т.</span>
               </div>
             </div>
@@ -220,7 +232,7 @@ function ExamIntro() {
       </Button>
       {generate.isPending && (
         <p className="text-center text-sm text-muted-foreground mt-3 animate-pulse">
-          AI генерира 26 автентични задачи по учебната програма... (~30 секунди)
+          AI генерира 25 автентични задачи по учебната програма... (~30 секунди)
         </p>
       )}
     </div>
@@ -314,8 +326,13 @@ function TakeExam({ id }: { id: number }) {
     return <ResultsView exam={results} onNewExam={() => setLocation("/nvo-bel")} />;
   }
 
-  const part1Qs = exam.questions.filter(q => (q.taskNumber ?? 0) <= 24);
-  const part2Qs = exam.questions.filter(q => (q.taskNumber ?? 0) > 24);
+  const part1Qs = exam.questions.filter(q => (q.taskNumber ?? 0) <= 23);
+  const part2Qs = exam.questions.filter(q => (q.taskNumber ?? 0) > 23);
+
+  const textMcQs = part1Qs.filter(q => q.questionType === "multiple_choice" && (q.taskNumber ?? 0) <= 12);
+  const textSaQs = part1Qs.filter(q => q.questionType === "short_answer" && (q.taskNumber ?? 0) >= 13 && (q.taskNumber ?? 0) <= 16);
+  const errorCorrQ = part1Qs.find(q => q.questionType === "error_correction");
+  const litMcQs = part1Qs.filter(q => q.questionType === "multiple_choice" && (q.taskNumber ?? 0) >= 18);
 
   const answeredPart1 = part1Qs.filter(q => answers[q.id]?.trim()).length;
   const answeredPart2 = part2Qs.filter(q => answers[q.id]?.trim()).length;
@@ -326,7 +343,7 @@ function TakeExam({ id }: { id: number }) {
         <div>
           <h1 className="font-display font-black text-lg">НВО – БЕЛ</h1>
           <p className="text-xs text-muted-foreground">
-            {phase === "part1" ? "Първа част – Задачи 1–24" : "Втора част – Задачи 25–26"}
+            {phase === "part1" ? "Първа Ч А С Т – Задачи 1–23" : "Втора Ч А С Т – Задачи 24–25"}
           </p>
         </div>
         <div className={`flex items-center gap-2 px-4 py-2 rounded-xl font-mono font-bold text-lg ${
@@ -352,35 +369,83 @@ function TakeExam({ id }: { id: number }) {
               <BookOpen className="w-5 h-5 text-secondary flex-none" />
               <div>
                 <span className="font-bold text-secondary">Първа Ч А С Т</span>
-                <span className="text-muted-foreground text-sm ml-2">Задачи 1–24 &bull; 54 точки &bull; 75 минути</span>
+                <span className="text-muted-foreground text-sm ml-2">Задачи 1–23 &bull; 54 точки &bull; 75 минути</span>
               </div>
             </div>
 
-            <div className="space-y-4">
-              <h3 className="font-black text-lg px-1">Задачи 1–18: с избираем отговор (по 2 точки)</h3>
-              {part1Qs.filter(q => q.questionType === "multiple_choice").map((q) => (
-                <QuestionCard
-                  key={q.id}
-                  question={q}
-                  answer={answers[q.id] ?? ""}
-                  onChange={(v) => setAnswers(p => ({ ...p, [q.id]: v }))}
-                  readonly={false}
-                />
-              ))}
-            </div>
+            {textMcQs.length > 0 && (
+              <div className="space-y-4">
+                <div className="flex items-center gap-2 px-1">
+                  <FileText className="w-4 h-4 text-secondary" />
+                  <h3 className="font-black text-lg">Задачи 1–12: четене с разбиране и граматика</h3>
+                  <Badge variant="secondary" className="text-xs">2 т. всяка</Badge>
+                </div>
+                {textMcQs.map((q) => (
+                  <QuestionCard
+                    key={q.id}
+                    question={q}
+                    answer={answers[q.id] ?? ""}
+                    onChange={(v) => setAnswers(p => ({ ...p, [q.id]: v }))}
+                    readonly={false}
+                  />
+                ))}
+              </div>
+            )}
 
-            <div className="space-y-4">
-              <h3 className="font-black text-lg px-1">Задачи 19–24: с кратък свободен отговор (по 3 точки)</h3>
-              {part1Qs.filter(q => q.questionType === "short_answer").map((q) => (
+            {textSaQs.length > 0 && (
+              <div className="space-y-4">
+                <div className="flex items-center gap-2 px-1">
+                  <Pencil className="w-4 h-4 text-secondary" />
+                  <h3 className="font-black text-lg">Задачи 13–16: кратък свободен отговор</h3>
+                  <Badge variant="secondary" className="text-xs">1 т. всяка</Badge>
+                </div>
+                {textSaQs.map((q) => (
+                  <QuestionCard
+                    key={q.id}
+                    question={q}
+                    answer={answers[q.id] ?? ""}
+                    onChange={(v) => setAnswers(p => ({ ...p, [q.id]: v }))}
+                    readonly={false}
+                  />
+                ))}
+              </div>
+            )}
+
+            {errorCorrQ && (
+              <div className="space-y-4">
+                <div className="flex items-center gap-2 px-1">
+                  <span className="w-4 h-4 rounded-full bg-red-500 flex-none" />
+                  <h3 className="font-black text-lg">Задача 17: корекция на грешки</h3>
+                  <Badge className="text-xs bg-red-100 text-red-700 dark:bg-red-950/40 dark:text-red-400 border-red-200">14 т.</Badge>
+                </div>
                 <QuestionCard
-                  key={q.id}
-                  question={q}
-                  answer={answers[q.id] ?? ""}
-                  onChange={(v) => setAnswers(p => ({ ...p, [q.id]: v }))}
+                  key={errorCorrQ.id}
+                  question={errorCorrQ}
+                  answer={answers[errorCorrQ.id] ?? ""}
+                  onChange={(v) => setAnswers(p => ({ ...p, [errorCorrQ.id]: v }))}
                   readonly={false}
                 />
-              ))}
-            </div>
+              </div>
+            )}
+
+            {litMcQs.length > 0 && (
+              <div className="space-y-4">
+                <div className="flex items-center gap-2 px-1">
+                  <BookMarked className="w-4 h-4 text-secondary" />
+                  <h3 className="font-black text-lg">Задачи 18–23: литература</h3>
+                  <Badge variant="secondary" className="text-xs">2 т. всяка</Badge>
+                </div>
+                {litMcQs.map((q) => (
+                  <QuestionCard
+                    key={q.id}
+                    question={q}
+                    answer={answers[q.id] ?? ""}
+                    onChange={(v) => setAnswers(p => ({ ...p, [q.id]: v }))}
+                    readonly={false}
+                  />
+                ))}
+              </div>
+            )}
 
             <div className="pt-4 flex gap-4">
               <Link href="/nvo-bel" className="flex-1">
@@ -404,7 +469,7 @@ function TakeExam({ id }: { id: number }) {
               <PenLine className="w-5 h-5 text-amber-600 flex-none" />
               <div>
                 <span className="font-bold text-amber-700 dark:text-amber-400">Втора Ч А С Т</span>
-                <span className="text-muted-foreground text-sm ml-2">Задачи 25–26 &bull; 46 точки &bull; 90 минути</span>
+                <span className="text-muted-foreground text-sm ml-2">Задачи 24–25 &bull; 46 точки &bull; 90 минути</span>
               </div>
             </div>
 
@@ -454,6 +519,7 @@ function QuestionCard({
   const isCreative = question.questionType === "creative_writing";
   const isExtended = question.questionType === "extended_answer";
   const isMC = question.questionType === "multiple_choice";
+  const isErrorCorrection = question.questionType === "error_correction";
 
   const hasAnswer = !!answer.trim() || !!question.userAnswer?.trim();
   const displayAnswer = question.userAnswer ?? answer;
@@ -486,12 +552,16 @@ function QuestionCard({
     }`}>
       <div className="flex items-start justify-between gap-4 mb-4">
         <div className="flex items-start gap-3 flex-1">
-          <span className="flex-none w-9 h-9 rounded-full bg-muted flex items-center justify-center text-sm font-bold">
+          <span className={`flex-none w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold ${
+            isErrorCorrection ? "bg-red-100 dark:bg-red-950/40 text-red-700 dark:text-red-400" : "bg-muted"
+          }`}>
             {question.taskNumber ?? "?"}
           </span>
           <div className="flex-1">
             {isCreative ? (
               <CreativeTaskContent question={question.question} />
+            ) : isErrorCorrection ? (
+              <ErrorCorrectionTaskContent question={question.question} />
             ) : (
               <p className="text-base font-medium leading-snug whitespace-pre-wrap">{question.question}</p>
             )}
@@ -520,6 +590,19 @@ function QuestionCard({
               </div>
             ))}
           </RadioGroup>
+        ) : isErrorCorrection ? (
+          <div className="ml-0 mt-2 space-y-3">
+            <Label className="text-sm font-bold text-muted-foreground block">
+              Препишете текста с поправени грешки:
+            </Label>
+            <Textarea
+              placeholder="Препишете целия текст тук, като поправите всички 14 грешки (правописни, пунктуационни и при членуване)..."
+              className="rounded-2xl min-h-[200px] text-base p-4 bg-background resize-y font-medium"
+              value={answer}
+              onChange={e => onChange(e.target.value)}
+            />
+            <p className="text-xs text-muted-foreground px-1">Точки: 1 т. за всяка правилно поправена грешка (максимум 14 т.)</p>
+          </div>
         ) : isCreative ? (
           <div className="ml-0 mt-4">
             <Label className="text-sm font-bold text-muted-foreground mb-2 block">Вашият преразказ:</Label>
@@ -555,7 +638,7 @@ function QuestionCard({
           </div>
         )
       ) : (
-        <div className="space-y-4 ml-12">
+        <div className="space-y-4 ml-0 md:ml-12">
           <div className="bg-background p-4 rounded-2xl border border-border/50">
             {isMC && question.options && (
               <div className="space-y-2 mb-3">
@@ -577,7 +660,21 @@ function QuestionCard({
                 })}
               </div>
             )}
-            {!isMC && (
+            {isErrorCorrection && (
+              <div className="space-y-3 text-sm">
+                <div>
+                  <span className="font-bold text-muted-foreground block mb-1">Вашият вариант:</span>
+                  <p className="whitespace-pre-wrap text-foreground/80 leading-relaxed">{displayAnswer || "—"}</p>
+                </div>
+                {question.correctAnswer && (
+                  <div className="mt-3 pt-3 border-t border-border/50">
+                    <span className="font-bold text-green-700 dark:text-green-400 block mb-1">Верният текст:</span>
+                    <p className="whitespace-pre-wrap text-green-700 dark:text-green-300 leading-relaxed">{question.correctAnswer}</p>
+                  </div>
+                )}
+              </div>
+            )}
+            {!isMC && !isErrorCorrection && (
               <div className="space-y-2 text-sm">
                 <div className="flex items-start gap-2">
                   <span className="font-bold text-muted-foreground w-28 flex-none">Вашият отговор:</span>
@@ -585,7 +682,7 @@ function QuestionCard({
                     {displayAnswer || "—"}
                   </span>
                 </div>
-                {question.correctAnswer && !isMC && (
+                {question.correctAnswer && !isMC && !isCreative && !isErrorCorrection && (
                   <div className="flex items-start gap-2">
                     <span className="font-bold text-muted-foreground w-28 flex-none">Верен отговор:</span>
                     <span className="text-green-600 font-semibold">{question.correctAnswer}</span>
@@ -634,6 +731,26 @@ function QuestionCard({
   );
 }
 
+function ErrorCorrectionTaskContent({ question }: { question: string }) {
+  const separatorIdx = question.indexOf(":\n\n");
+  const instruction = separatorIdx > -1 ? question.substring(0, separatorIdx) : question;
+  const errorText = separatorIdx > -1 ? question.substring(separatorIdx + 3) : "";
+
+  return (
+    <div className="space-y-3">
+      <p className="text-base font-medium leading-snug">{instruction}:</p>
+      {errorText && (
+        <div className="bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-800/50 rounded-2xl p-5">
+          <p className="text-xs font-bold uppercase tracking-wider text-red-600 dark:text-red-400 mb-3">
+            Текст с грешки (14 грешки за намиране и поправяне):
+          </p>
+          <p className="text-sm leading-relaxed whitespace-pre-wrap font-medium text-foreground">{errorText}</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function CreativeTaskContent({ question }: { question: string }) {
   const parts = question.split("Дидактическа задача:");
   const textPart = parts[0] ?? "";
@@ -659,16 +776,20 @@ function ResultsView({ exam, onNewExam }: { exam: NVOExam; onNewExam: () => void
   const score = exam.score ?? 0;
   const { grade, label, color } = getNVOGrade(score);
 
-  const mcQs = exam.questions.filter(q => q.questionType === "multiple_choice");
+  const textMcQs = exam.questions.filter(q => q.questionType === "multiple_choice" && (q.taskNumber ?? 0) <= 12);
+  const litMcQs = exam.questions.filter(q => q.questionType === "multiple_choice" && (q.taskNumber ?? 0) >= 18);
   const saQs = exam.questions.filter(q => q.questionType === "short_answer");
+  const ecQs = exam.questions.filter(q => q.questionType === "error_correction");
   const extQs = exam.questions.filter(q => q.questionType === "extended_answer");
   const cwQs = exam.questions.filter(q => q.questionType === "creative_writing");
 
   const sumPoints = (qs: NVOQuestion[]) => qs.reduce((a, q) => a + (q.pointsEarned ?? 0), 0);
   const maxPoints = (qs: NVOQuestion[]) => qs.reduce((a, q) => a + (q.pointsMax ?? 0), 0);
 
-  const mcPts = sumPoints(mcQs); const mcMax = maxPoints(mcQs);
+  const textMcPts = sumPoints(textMcQs); const textMcMax = maxPoints(textMcQs);
+  const litMcPts = sumPoints(litMcQs); const litMcMax = maxPoints(litMcQs);
   const saPts = sumPoints(saQs); const saMax = maxPoints(saQs);
+  const ecPts = sumPoints(ecQs); const ecMax = maxPoints(ecQs);
   const extPts = sumPoints(extQs); const extMax = maxPoints(extQs);
   const cwPts = sumPoints(cwQs); const cwMax = maxPoints(cwQs);
 
@@ -689,17 +810,19 @@ function ResultsView({ exam, onNewExam }: { exam: NVOExam; onNewExam: () => void
         </h2>
         <div className="space-y-3">
           {[
-            { label: "Задачи 1–18 (избираем отговор)", pts: mcPts, max: mcMax, color: "bg-blue-500" },
-            { label: "Задачи 19–24 (кратък свободен отговор)", pts: saPts, max: saMax, color: "bg-purple-500" },
-            { label: "Задача 25 (разширен свободен отговор)", pts: extPts, max: extMax, color: "bg-orange-500" },
-            { label: "Задача 26 (преразказ)", pts: cwPts, max: cwMax, color: "bg-red-500" },
-          ].map(({ label, pts, max, color: c }) => {
-            const pct = max > 0 ? pts / max : 0;
+            { label: "Задачи 1–12: четене с разбиране и граматика (МС)", pts: textMcPts, max: textMcMax, color: "bg-blue-500" },
+            { label: "Задачи 13–16: кратък свободен отговор", pts: saPts, max: saMax, color: "bg-purple-500" },
+            { label: "Задача 17: корекция на грешки (14 грешки)", pts: ecPts, max: ecMax, color: "bg-red-500" },
+            { label: "Задачи 18–23: литература (МС)", pts: litMcPts, max: litMcMax, color: "bg-indigo-500" },
+            { label: "Задача 24: разширен свободен отговор", pts: extPts, max: extMax, color: "bg-orange-500" },
+            { label: "Задача 25: подробен преразказ", pts: cwPts, max: cwMax, color: "bg-amber-500" },
+          ].filter(s => s.max > 0).map(({ label: lbl, pts: p, max: m, color: c }) => {
+            const pct = m > 0 ? p / m : 0;
             return (
-              <div key={label}>
+              <div key={lbl}>
                 <div className="flex justify-between items-center mb-1">
-                  <span className="text-sm font-medium text-muted-foreground">{label}</span>
-                  <span className="font-black text-base">{Math.round(pts)}/{max}</span>
+                  <span className="text-sm font-medium text-muted-foreground">{lbl}</span>
+                  <span className="font-black text-base">{Math.round(p)}/{m}</span>
                 </div>
                 <div className="h-2 bg-muted rounded-full overflow-hidden">
                   <div className={`h-full rounded-full ${c} transition-all duration-1000`} style={{ width: `${pct * 100}%` }} />

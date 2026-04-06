@@ -96,14 +96,42 @@ artifacts-monorepo/
 - Stripe schema migrations run via `stripe-migrate` script in dev command
 - API routes: `GET /api/stripe/products`, `POST /api/stripe/create-checkout`, `POST /api/stripe/create-portal`, `POST /api/stripe/sync-subscription`, `POST /api/stripe/webhook`
 
+## НВО БЕЛ Exam Module (Authentic Format)
+
+Fully authentic НВО БЕЛ (National External Assessment Bulgarian Language & Literature, 7th grade) exam module under "Практически тестове".
+
+### Official Structure (2024–2025)
+**Part 1 (75 min, ~54 pts): Tasks 1–23**
+- Tasks 1–12: Multiple choice based on an informational text + data source (table/survey) — 2 pts each
+- Tasks 13–16: Short free answer based on text/grammar (transform, identify elements) — 1 pt each
+- Task 17: **Error correction** — a short text with **exactly 14 deliberate errors** (spelling/punctuation/article) that students must rewrite correctly — **14 pts** (1 per fixed error)
+- Tasks 18–23: Literature multiple choice questions from the required reading list — 2 pts each
+
+**Part 2 (90 min, 46 pts): Tasks 24–25**
+- Task 24: Extended free answer about a quote from a studied work — 6 pts
+- Task 25: Detailed retelling (преразказ) of an unseen original literary text — 40 pts
+
+### Score: 0–100 (normalized from raw points), graded 2–6
+### Backend: `artifacts/api-server/src/routes/nvo-bel.ts`
+- `generateTextTasks()` → Tasks 1–17 (reading text + grammar + error correction)
+- `generateLiteratureTasks()` → Tasks 18–23 (literature MC)
+- `generatePart2()` → Tasks 24–25 (extended answer + преразказ)
+- `gradeErrorCorrection()` → AI grading for task 17 (counts correctly fixed errors)
+- Score normalized: `Math.round((totalPoints / totalMaxPoints) * 100)`
+
+### Frontend: `artifacts/learning-assistant/src/pages/nvo-bel.tsx`
+- `ErrorCorrectionTaskContent` component: shows error text in red box, large textarea for correction
+- `CreativeTaskContent` component: shows unseen literary text + дидактическа задача
+- `QuestionCard` supports: `multiple_choice`, `short_answer`, `error_correction`, `extended_answer`, `creative_writing`
+
 ## Database Tables
 - `users` — Replit Auth users
 - `sessions` — Session storage
 - `profiles` — Grade + avatar color + plan + Stripe IDs per user
 - `conversations` — Chat sessions with subject/grade
 - `messages` — Chat messages
-- `test_sessions` — Test sessions with scores
-- `test_questions` — Questions with answers and feedback
+- `test_sessions` — Test sessions with scores (examType column: `nvo_bel`)
+- `test_questions` — Questions with answers and feedback (taskNumber, pointsMax, pointsEarned columns)
 - `stripe.*` — Stripe-synced tables (products, prices, customers, subscriptions, etc.)
 
 ## TypeScript & Composite Projects
