@@ -9,6 +9,15 @@ pnpm workspace monorepo using TypeScript. ELAI (Easy Learning AI) — AI learnin
 ### НВО БЕЛ (`/nvo-bel`)
 Authentic 2024-2025 format national exam simulator for Bulgarian Language & Literature (7th grade). 26 tasks, 100 points, 2 parts.
 
+### Escape Room (`/escape-room`)
+AI-generated math escape room game for grades 1-7. Player enters a themed virtual room and solves 5-10 math problems to escape.
+- Setup screen: grade selector (1-7), subject locked to Math (others show "Coming soon")
+- Intro screen: AI-generated adventure story (fairy tale style for gr.1-2, adventure for gr.3-4, mystery for gr.5-7)
+- Playing screen: one question at a time, 3 lives (❤️), progress bar, instant feedback + explanation on wrong answer
+- Results screen: escaped (≥50%) or failed, score%, correct/wrong counts
+- Fallback questions for all 7 grades (no DB) — stateless API
+- Backend: `POST /api/escape-room` (accepts `{ grade: number }`, returns `{ scenarioTitle, story, questions[] }`)
+
 ### Тест за самоподготовка (`/custom-test`)
 AI-generated self-study tests for grades 1-7. Supports all МОН subjects (БЕЛ, Математика, История, География, Природни науки, etc.). Features:
 - Setup wizard: grade, subject, topic, question count (5/10/15/20), difficulty (easy/medium/hard), question type (MC/TF/short/mixed), mode (practice/self-check/control)

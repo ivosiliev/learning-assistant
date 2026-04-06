@@ -1,7 +1,7 @@
 import { Link } from "wouter";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { BookOpen, Calculator, ChevronRight, GraduationCap, Sparkles } from "lucide-react";
+import { BookOpen, Calculator, ChevronRight, GraduationCap, Sparkles, Lock } from "lucide-react";
 import { useLanguage } from "@/lib/i18n";
 
 export default function TestModePage() {
@@ -103,6 +103,39 @@ export default function TestModePage() {
             </div>
             <div className="flex items-center gap-2 text-primary font-bold text-sm group-hover:gap-3 transition-all shrink-0">
               <span>Създай тест</span>
+              <ChevronRight className="w-4 h-4" />
+            </div>
+          </div>
+        </Card>
+      </Link>
+
+      {/* Escape Room card */}
+      <Link href="/escape-room">
+        <Card className="group relative p-8 rounded-[2rem] shadow-lg border-2 border-border/50 bg-gradient-to-br from-card to-amber-500/5 hover:border-amber-400/60 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-pointer overflow-hidden mt-6">
+          <div className="absolute top-0 right-0 w-40 h-40 bg-amber-500/5 rounded-full -translate-y-12 translate-x-12" />
+          <div className="relative flex flex-col md:flex-row md:items-center gap-6">
+            <div className="w-14 h-14 bg-amber-100 dark:bg-amber-900/30 rounded-2xl flex items-center justify-center shrink-0 group-hover:bg-amber-200 dark:group-hover:bg-amber-900/50 transition-colors">
+              <Lock className="w-7 h-7 text-amber-600 dark:text-amber-400" />
+            </div>
+            <div className="flex-1">
+              <Badge className="mb-3 bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400 border-amber-200 dark:border-amber-800 font-semibold">
+                Активен · Математика I – VII клас
+              </Badge>
+              <h2 className="text-2xl font-display font-black tracking-tight mb-2">
+                Escape Room – Математическо приключение
+              </h2>
+              <p className="text-muted-foreground text-sm leading-relaxed">
+                Влез в тайна стая с AI-генерирана история. Реши 5–10 математически задачи, пази 3-те си живота и избяга преди да е станало твърде късно!
+              </p>
+              <div className="flex flex-wrap gap-2 mt-4">
+                <span className="px-3 py-1 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 text-xs font-bold rounded-full">3 живота</span>
+                <span className="px-3 py-1 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 text-xs font-bold rounded-full">AI история</span>
+                <span className="px-3 py-1 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 text-xs font-bold rounded-full">I – VII клас</span>
+                <span className="px-3 py-1 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 text-xs font-bold rounded-full">Математика</span>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400 font-bold text-sm group-hover:gap-3 transition-all shrink-0">
+              <span>Влез в стаята</span>
               <ChevronRight className="w-4 h-4" />
             </div>
           </div>
