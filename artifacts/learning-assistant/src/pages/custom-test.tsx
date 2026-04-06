@@ -53,8 +53,11 @@ interface TestSession {
 interface TestResult {
   id: number;
   score: number;
+  percentage: number;
   totalPoints: number;
   totalMaxPoints: number;
+  correctCount: number;
+  wrongCount: number;
   questions: ResultQuestion[];
 }
 
@@ -71,7 +74,7 @@ const SUBJECTS_BY_GRADE: Record<number, string[]> = {
 const SUGGESTED_TOPICS: Record<string, string[]> = {
   "1-Български език и литература": ["Главна буква в началото на изречение", "Гласни и съгласни звукове", "Четене на срички", "Видове изречения (по интонация)"],
   "2-Български език и литература": ["Дума и изречение", "Разказ и описание", "Правопис на думи с ъ/а", "Сричкопренасяне"],
-  "3-Български език и литература": ["Съществително ime", "Прилагателно ime", "Глагол", "Видове изречения"],
+  "3-Български език и литература": ["Съществително (род, число, форми)", "Прилагателно (родово съгласуване)", "Глагол (лице, число)", "Видове изречения"],
   "4-Български език и литература": ["Части на речта (обобщение)", "Видове изречения", "Пряка реч", "Синоними и антоними"],
   "5-Български език и литература": ["Местоимения", "Глаголни времена (сегашно, минало)", "Главни части на изречението", "Анализ на текст"],
   "6-Български език и литература": ["Сложни изречения", "Причастия", "Числителни имена", "Литературни периоди – Възраждане"],
@@ -156,6 +159,8 @@ function CustomTestFlow() {
   const [session, setSession] = useState<TestSession | null>(null);
   const [result, setResult] = useState<TestResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Separate state for loading-phase AI errors (shows retry button, stays on loading screen)
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const [form, setForm] = useState({
     grade: 4,
@@ -191,6 +196,7 @@ function CustomTestFlow() {
       return;
     }
     setError(null);
+    setLoadError(null);
     setPhase("loading");
 
     try {
@@ -211,18 +217,19 @@ function CustomTestFlow() {
       const data = await res.json();
       if (!res.ok) {
         if (data.error === "TEST_LIMIT") {
+          // Subscription limit — go back to setup with message
           setError(`Достигна лимита от ${data.limit} теста. Надгради абонамента за неограничен достъп.`);
+          setPhase("setup");
         } else {
-          setError(data.error ?? "Неуспешно генериране на теста.");
+          // AI generation error — stay on loading screen, show retry button
+          setLoadError(data.error ?? "AI не успя да генерира въпроси. Опитай отново.");
         }
-        setPhase("setup");
         return;
       }
       setSession(data);
       setPhase("taking");
     } catch {
-      setError("Грешка при връзката. Опитай пак.");
-      setPhase("setup");
+      setLoadError("Грешка при връзката. Провери интернета и опитай пак.");
     }
   }
 
@@ -258,6 +265,7 @@ function CustomTestFlow() {
     setSession(null);
     setResult(null);
     setError(null);
+    setLoadError(null);
     setPhase("setup");
   }
 
@@ -265,7 +273,7 @@ function CustomTestFlow() {
     setSession(null);
     setResult(null);
     setError(null);
-    setPhase("loading");
+    setLoadError(null);
     handleGenerate();
   }
 
@@ -285,6 +293,31 @@ function CustomTestFlow() {
   }
 
   if (phase === "loading") {
+    if (loadError) {
+      // AI error state — show retry button without going back to setup
+      return (
+        <div className="flex flex-col items-center justify-center min-h-[60vh] gap-6 p-8 max-w-md mx-auto text-center">
+          <div className="w-20 h-20 bg-red-100 dark:bg-red-900/20 rounded-full flex items-center justify-center">
+            <AlertCircle className="w-10 h-10 text-red-500" />
+          </div>
+          <div>
+            <h2 className="text-2xl font-display font-black mb-2">Генерирането не успя</h2>
+            <p className="text-muted-foreground text-sm leading-relaxed">{loadError}</p>
+          </div>
+          <div className="flex flex-col sm:flex-row gap-3 w-full">
+            <Button onClick={handleGenerate} className="flex-1 rounded-2xl gap-2 font-bold">
+              <RotateCcw className="w-4 h-4" />
+              Опитай отново
+            </Button>
+            <Button onClick={handleNewTest} variant="outline" className="flex-1 rounded-2xl gap-2">
+              <ArrowLeft className="w-4 h-4" />
+              Промени настройките
+            </Button>
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] gap-6 p-8">
         <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center">
@@ -865,8 +898,9 @@ function ResultsScreen({
   const gradeInfo = getGrade(result.score);
   const feedback = getResultFeedback(result.score);
 
-  const correctCount = result.questions.filter(q => q.isCorrect).length;
-  const wrongCount = result.questions.length - correctCount;
+  // Use server-computed counts when available, fall back to local computation
+  const correctCount = result.correctCount ?? result.questions.filter(q => q.isCorrect).length;
+  const wrongCount = result.wrongCount ?? (result.questions.length - correctCount);
 
   const weakSkills = Array.from(
     new Set(result.questions.filter(q => !q.isCorrect && q.skill).map(q => q.skill))
