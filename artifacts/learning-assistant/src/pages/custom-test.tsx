@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useParams, useLocation, Link } from "wouter";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -147,10 +148,75 @@ export default function CustomTestPage() {
 
 function TakeExistingTest({ id }: { id: number }) {
   const [, setLocation] = useLocation();
+
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["custom-test", id],
+    queryFn: async () => {
+      const res = await fetch(`/api/custom-test/${id}`, { credentials: "include" });
+      if (!res.ok) throw new Error("Not found");
+      return res.json();
+    },
+  });
+
+  // Redirect to setup if not completed or on error
   useEffect(() => {
-    setLocation(`/custom-test`);
-  }, []);
-  return null;
+    if (error) setLocation("/custom-test");
+  }, [error]);
+
+  if (isLoading) {
+    return (
+      <div className="p-12 flex flex-col items-center justify-center gap-4 min-h-[60vh]">
+        <Loader2 className="w-12 h-12 animate-spin text-primary" />
+        <p className="text-muted-foreground font-medium">Зарежда се тестът...</p>
+      </div>
+    );
+  }
+
+  if (!data) return null;
+
+  // Not yet completed — send to setup
+  if (!data.completedAt) {
+    setLocation("/custom-test");
+    return null;
+  }
+
+  // Reconstruct session and result from stored data
+  const session: TestSession = {
+    id: data.id,
+    grade: data.grade,
+    subject: data.subject,
+    topic: data.topic,
+    difficulty: data.difficulty,
+    questionType: data.questionType,
+    mode: data.mode,
+    questions: data.questions,
+  };
+
+  const correctCount = data.questions.filter((q: any) => !!q.isCorrect).length;
+  const wrongCount = data.questions.length - correctCount;
+  const totalMaxPoints = data.questions.reduce((s: number, q: any) => s + (q.pointsMax || 1), 0);
+  const totalPoints = data.questions.reduce((s: number, q: any) => s + (q.pointsEarned || 0), 0);
+  const score = data.score ?? Math.round((totalPoints / Math.max(totalMaxPoints, 1)) * 100);
+
+  const result: TestResult = {
+    id: data.id,
+    score,
+    percentage: score,
+    totalPoints,
+    totalMaxPoints,
+    correctCount,
+    wrongCount,
+    questions: data.questions,
+  };
+
+  return (
+    <ResultsScreen
+      result={result}
+      session={session}
+      onNewTest={() => setLocation("/custom-test")}
+      onSameTopicAgain={() => setLocation("/custom-test")}
+    />
+  );
 }
 
 function CustomTestFlow() {

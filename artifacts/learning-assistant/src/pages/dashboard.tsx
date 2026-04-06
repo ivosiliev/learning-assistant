@@ -60,8 +60,7 @@ function getTestNavigationPath(test: {
   }
 
   if (test.examType === "custom") {
-    // Completed custom tests navigate to the setup page (no session restore yet)
-    return `/custom-test`;
+    return `/custom-test/${test.id}`;
   }
 
   // Fallback for old tests without examType
