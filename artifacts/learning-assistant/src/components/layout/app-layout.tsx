@@ -114,8 +114,8 @@ export function AppSidebar() {
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <SidebarMenuButton asChild isActive={location.startsWith("/escape-rooms")} className="rounded-xl h-11 data-[active=true]:bg-violet-500/10 data-[active=true]:text-violet-600 data-[active=true]:font-semibold transition-all">
-                  <Link href="/escape-rooms">
+                <SidebarMenuButton asChild isActive={location.startsWith("/escape-room")} className="rounded-xl h-11 data-[active=true]:bg-violet-500/10 data-[active=true]:text-violet-600 data-[active=true]:font-semibold transition-all">
+                  <Link href="/escape-room">
                     <Gamepad2 className="w-4 h-4" />
                     <span>{t.escapeRooms || "Escape Rooms"}</span>
                   </Link>
