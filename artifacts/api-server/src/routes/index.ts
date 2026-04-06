@@ -10,6 +10,7 @@ import coinsRouter from "./coins";
 import shopRouter from "./shop";
 import escapeRoomsRouter from "./escape-rooms";
 import nvoBelRouter from "./nvo-bel";
+import customTestRouter from "./custom-test";
 
 const router: IRouter = Router();
 
@@ -24,5 +25,6 @@ router.use(coinsRouter);
 router.use(shopRouter);
 router.use(escapeRoomsRouter);
 router.use("/nvo-bel", nvoBelRouter);
+router.use("/custom-test", customTestRouter);
 
 export default router;

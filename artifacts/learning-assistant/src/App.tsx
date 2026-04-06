@@ -13,6 +13,7 @@ import Dashboard from "@/pages/dashboard";
 import ChatPage from "@/pages/chat";
 import TestModePage from "@/pages/test-mode";
 import NVOBelPage from "@/pages/nvo-bel";
+import CustomTestPage from "@/pages/custom-test";
 import StudyBooksPage from "@/pages/study-books";
 import ProfilePage from "@/pages/profile";
 import PricingPage from "@/pages/pricing";
@@ -30,6 +31,7 @@ function Router() {
       <Route path="/chat/:id?"><Protected><ChatPage /></Protected></Route>
       <Route path="/test-mode/:id?"><Protected><TestModePage /></Protected></Route>
       <Route path="/nvo-bel/:id?"><Protected><NVOBelPage /></Protected></Route>
+      <Route path="/custom-test/:id?"><Protected><CustomTestPage /></Protected></Route>
       <Route path="/study-books"><Protected><StudyBooksPage /></Protected></Route>
       <Route path="/pricing"><Protected><PricingPage /></Protected></Route>
       <Route path="/profile"><Protected><ProfilePage /></Protected></Route>

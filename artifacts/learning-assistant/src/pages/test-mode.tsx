@@ -1,7 +1,7 @@
 import { Link } from "wouter";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { BookOpen, Calculator, ChevronRight, GraduationCap } from "lucide-react";
+import { BookOpen, Calculator, ChevronRight, GraduationCap, Sparkles } from "lucide-react";
 import { useLanguage } from "@/lib/i18n";
 
 export default function TestModePage() {
@@ -21,7 +21,7 @@ export default function TestModePage() {
         </p>
       </div>
 
-      <div className="grid md:grid-cols-2 gap-6">
+      <div className="grid md:grid-cols-2 gap-6 mb-6">
         <Link href="/nvo-bel">
           <Card className="group relative p-8 rounded-[2rem] shadow-lg border-2 border-border/50 bg-gradient-to-br from-card to-secondary/5 hover:border-secondary/50 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-pointer overflow-hidden">
             <div className="absolute top-0 right-0 w-32 h-32 bg-secondary/5 rounded-full -translate-y-8 translate-x-8" />
@@ -75,6 +75,39 @@ export default function TestModePage() {
           </div>
         </Card>
       </div>
+
+      <Link href="/custom-test">
+        <Card className="group relative p-8 rounded-[2rem] shadow-lg border-2 border-border/50 bg-gradient-to-br from-card to-primary/5 hover:border-primary/50 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-pointer overflow-hidden">
+          <div className="absolute top-0 right-0 w-40 h-40 bg-primary/5 rounded-full -translate-y-12 translate-x-12" />
+          <div className="relative flex flex-col md:flex-row md:items-center gap-6">
+            <div className="w-14 h-14 bg-primary/10 rounded-2xl flex items-center justify-center shrink-0 group-hover:bg-primary/20 transition-colors">
+              <Sparkles className="w-7 h-7 text-primary" />
+            </div>
+            <div className="flex-1">
+              <Badge className="mb-3 bg-primary/10 text-primary border-primary/20 font-semibold">
+                Активен · I – VII клас
+              </Badge>
+              <h2 className="text-2xl font-display font-black tracking-tight mb-2">
+                Генерирай тест за самоподготовка
+              </h2>
+              <p className="text-muted-foreground text-sm leading-relaxed">
+                За ученици от I до VII клас включително. Избери клас, предмет, тема и AI генерира персонализиран тест съобразен с учебните програми на МОН.
+              </p>
+              <div className="flex flex-wrap gap-2 mt-4">
+                <span className="px-3 py-1 bg-primary/10 text-primary text-xs font-bold rounded-full">БЕЛ</span>
+                <span className="px-3 py-1 bg-primary/10 text-primary text-xs font-bold rounded-full">Математика</span>
+                <span className="px-3 py-1 bg-primary/10 text-primary text-xs font-bold rounded-full">История</span>
+                <span className="px-3 py-1 bg-primary/10 text-primary text-xs font-bold rounded-full">Природни науки</span>
+                <span className="px-3 py-1 bg-primary/10 text-primary text-xs font-bold rounded-full">и още...</span>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 text-primary font-bold text-sm group-hover:gap-3 transition-all shrink-0">
+              <span>Създай тест</span>
+              <ChevronRight className="w-4 h-4" />
+            </div>
+          </div>
+        </Card>
+      </Link>
     </div>
   );
 }

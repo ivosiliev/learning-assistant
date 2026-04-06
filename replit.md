@@ -2,7 +2,22 @@
 
 ## Overview
 
-pnpm workspace monorepo using TypeScript. ELAI (Easy Learning AI) — AI learning assistant web app for students in grades 1-12.
+pnpm workspace monorepo using TypeScript. ELAI (Easy Learning AI) — AI learning assistant web app for Bulgarian students in grades 1-12.
+
+## Modules
+
+### НВО БЕЛ (`/nvo-bel`)
+Authentic 2024-2025 format national exam simulator for Bulgarian Language & Literature (7th grade). 26 tasks, 100 points, 2 parts.
+
+### Тест за самоподготовка (`/custom-test`)
+AI-generated self-study tests for grades 1-7. Supports all МОН subjects (БЕЛ, Математика, История, География, Природни науки, etc.). Features:
+- Setup wizard: grade, subject, topic, question count (5/10/15/20), difficulty (easy/medium/hard), question type (MC/TF/short/mixed), mode (practice/self-check/control)
+- Practice mode: instant feedback + explanation after each question
+- Self-check mode: results only at the end
+- Control mode: no going back, no hints until submission
+- Results screen: score %, grade (2-6), weak skills, per-question breakdown
+- Suggested topics per grade/subject based on МОН curriculum
+- Backend: `POST /api/custom-test`, `GET /api/custom-test/:id`, `POST /api/custom-test/:id/submit`
 
 ## Stack
 
