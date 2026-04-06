@@ -1,0 +1,78 @@
+Имаме 2 конкретни проблема в dashboard секцията "Последни тестове".
+
+ВАЖНО:
+- НЕ пренаписвай архитектурата
+- НЕ прави голям refactor
+- Поправи само проблемите в dashboard list rendering и navigation
+- Запази всички работещи части
+
+ПРОБЛЕМ 1:
+Някои тестове показват raw JSON/config string като заглавие вместо нормално human-readable title.
+
+Пример за грешно поведение:
+Вместо нормално заглавие се вижда нещо като:
+{"topic":"Видове подчинени изречения","difficulty":"hard","questionType":"multiple_choice", ...}
+
+Искам:
+1. В "Последни тестове" никога да не се показва raw JSON като title
+2. Заглавието да се форматира безопасно преди render
+3. Ако стойността изглежда като JSON string:
+   - опитай safe parse
+   - извлечи смислено display title
+   - ако parse fail → НЕ показвай raw string
+4. Ако няма добро title, използвай fallback:
+   - ако има subject + topic → "{subject} – {topic}"
+   - ако има само subject → "Тест по {subject}"
+   - ако е НВО тест → запази смисленото НВО заглавие
+   - иначе → "Незаписан тест"
+
+Създай малка helper функция:
+formatTestTitle(test)
+
+ПРОБЛЕМ 2:
+При клик на тест от "Последни тестове" не се отваря съответният тест.
+
+Искам:
+1. Всеки item в "Последни тестове" да има правилен navigation target
+2. Провери реално какви route-и използва приложението за:
+   - custom tests
+   - NVO tests
+3. Добави ясна helper функция:
+getTestNavigationPath(test)
+4. При click:
+   - ако тестът е custom test → отвори правилния custom test route
+   - ако тестът е NVO test → отвори правилния NVO route
+5. Ако липсва id или няма валиден route:
+   - не чупи UI
+   - disable click или скрий arrow action за този item
+
+ДАННИТЕ:
+Преди render нормализирай всеки test item в dashboard до минимален shape:
+- id
+- title
+- subject
+- status
+- type
+- navigationPath
+
+НЕ рендерирай суров backend response директно в JSX.
+
+УСТОЙЧИВОСТ:
+Не допускай:
+- undefined title
+- raw JSON title
+- navigation към invalid path
+- crash при липсващи полета
+
+НАКРАЯ МИ ПОКАЖИ:
+1. кои файлове редактира
+2. каква е причината за raw JSON title
+3. къде е formatTestTitle
+4. къде е navigation logic
+5. как гарантираш, че item-ите вече са clickable и с clean title
+
+ACCEPTANCE CRITERIA:
+- В "Последни тестове" няма нито един item с JSON като title
+- Клик върху валиден test item отваря съответния тест
+- Невалиден item не чупи приложението
+- Няма промени извън dashboard rendering/navigation, освен ако не са абсолютно нужни за fix-а

@@ -9,6 +9,65 @@ import { CreateChatDialog } from "@/components/create-chat-dialog";
 import { useLanguage } from "@/lib/i18n";
 import { useOnboarding, OnboardingOverlay } from "@/components/onboarding";
 
+// ─── Helper: clean display title for any test ───────────────────────────────
+
+function formatTestTitle(test: {
+  topic?: string | null;
+  subject?: string | null;
+  examType?: string | null;
+}): string {
+  const raw = (test.topic ?? "").trim();
+  const subject = (test.subject ?? "").trim();
+
+  // НВО тестове — topic е смислен текст, не JSON
+  if (test.examType === "nvo_bel") {
+    if (raw && !raw.startsWith("{")) return raw;
+    return subject ? `НВО БЕЛ – ${subject}` : "НВО – Български език и литература";
+  }
+
+  // Custom тестове — topic е JSON стринг
+  if (raw.startsWith("{")) {
+    try {
+      const parsed = JSON.parse(raw);
+      const innerTopic: string = (parsed.topic ?? "").trim();
+      const innerSubject: string = subject;
+      if (innerTopic && innerSubject) return `${innerSubject} – ${innerTopic}`;
+      if (innerTopic) return innerTopic;
+      if (innerSubject) return `Тест по ${innerSubject}`;
+    } catch {
+      // JSON parse failed — don't show raw string
+      if (subject) return `Тест по ${subject}`;
+      return "Незаписан тест";
+    }
+  }
+
+  // Plain topic string
+  if (raw) return raw;
+  if (subject) return `Тест по ${subject}`;
+  return "Незаписан тест";
+}
+
+// ─── Helper: correct navigation path per test type ───────────────────────────
+
+function getTestNavigationPath(test: {
+  id?: number | null;
+  examType?: string | null;
+}): string | null {
+  if (!test.id) return null;
+
+  if (test.examType === "nvo_bel") {
+    return `/nvo-bel/${test.id}`;
+  }
+
+  if (test.examType === "custom") {
+    // Completed custom tests navigate to the setup page (no session restore yet)
+    return `/custom-test`;
+  }
+
+  // Fallback for old tests without examType
+  return `/test-mode`;
+}
+
 export default function Dashboard() {
   const { user } = useAuth();
   const { t } = useLanguage();
@@ -115,22 +174,34 @@ export default function Dashboard() {
             <h2 className="text-2xl font-display font-bold flex items-center gap-3"><FileText className="w-6 h-6 text-secondary"/> {t.recentTestsTitle}</h2>
           </div>
           <div className="space-y-3">
-            {tests?.slice(0, 5).map(test => (
-              <Link key={test.id} href={`/test-mode/${test.id}`}>
-                <Card className="p-5 rounded-2xl shadow-sm border-border/60 hover:shadow-md hover:border-secondary/40 cursor-pointer transition-all flex justify-between items-center group bg-card/50 backdrop-blur-sm">
-                  <div>
-                    <h4 className="font-bold text-lg group-hover:text-secondary transition-colors">{test.topic}</h4>
+            {tests?.slice(0, 5).map(test => {
+              const title = formatTestTitle(test);
+              const navPath = getTestNavigationPath(test);
+              const isClickable = !!navPath;
+
+              const cardContent = (
+                <Card className={`p-5 rounded-2xl shadow-sm border-border/60 transition-all flex justify-between items-center group bg-card/50 backdrop-blur-sm ${isClickable ? "hover:shadow-md hover:border-secondary/40 cursor-pointer" : "opacity-70 cursor-default"}`}>
+                  <div className="min-w-0 flex-1 mr-3">
+                    <h4 className={`font-bold text-lg truncate ${isClickable ? "group-hover:text-secondary transition-colors" : ""}`}>{title}</h4>
                     <div className="flex items-center gap-2 mt-1">
-                      <span className="text-xs font-semibold px-2 py-0.5 bg-secondary/10 text-secondary rounded-md capitalize">{test.subject || t.general}</span>
-                      <span className="text-sm text-muted-foreground">{test.score != null ? `${t.score}: ${Math.round(test.score)}%` : t.inProgress}</span>
+                      <span className="text-xs font-semibold px-2 py-0.5 bg-secondary/10 text-secondary rounded-md capitalize truncate max-w-[120px]">{test.subject || t.general}</span>
+                      <span className="text-sm text-muted-foreground shrink-0">{test.score != null ? `${t.score}: ${Math.round(test.score)}%` : t.inProgress}</span>
                     </div>
                   </div>
-                  <div className="w-10 h-10 rounded-full bg-muted/50 flex items-center justify-center group-hover:bg-secondary/10 transition-colors">
-                    <ChevronRight className="text-muted-foreground group-hover:text-secondary transition-colors w-5 h-5" />
-                  </div>
+                  {isClickable && (
+                    <div className="w-10 h-10 rounded-full bg-muted/50 flex items-center justify-center group-hover:bg-secondary/10 transition-colors shrink-0">
+                      <ChevronRight className="text-muted-foreground group-hover:text-secondary transition-colors w-5 h-5" />
+                    </div>
+                  )}
                 </Card>
-              </Link>
-            ))}
+              );
+
+              return isClickable ? (
+                <Link key={test.id} href={navPath!}>{cardContent}</Link>
+              ) : (
+                <div key={test.id}>{cardContent}</div>
+              );
+            })}
             {tests?.length === 0 && <p className="text-muted-foreground p-8 bg-muted/20 rounded-2xl border border-dashed border-border/60 text-center font-medium">{t.noRecentTests}</p>}
           </div>
         </div>
