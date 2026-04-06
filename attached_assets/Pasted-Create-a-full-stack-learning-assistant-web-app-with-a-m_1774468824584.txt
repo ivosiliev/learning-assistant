@@ -1,0 +1,117 @@
+Create a full-stack learning assistant web app with a modern UI and clean UX.
+
+### Core Features
+
+#### 1. User Profiles
+
+* Users can sign up, log in, and log out securely
+* Profile creation includes:
+
+  * Username
+  * Password (hashed)
+  * Grade selection (dropdown from 1st to 12th grade)
+* Profile data must be saved in a database
+* Users can edit/customize their profile:
+
+  * Change username
+  * Update grade
+  * Choose avatar or profile color/theme
+
+#### 2. Dashboard
+
+* After login, users land on a dashboard
+* Show:
+
+  * User profile info
+  * Button to start a new AI chat
+  * Button to enter Test Mode
+  * List of previous chats (chat history saved per user)
+
+#### 3. AI Learning Chat System
+
+* Users can create separate chats for subjects:
+
+  * Math
+  * English
+  * Bulgarian
+
+* Each chat is context-aware (AI responds based on subject)
+
+* AI Assistant capabilities:
+
+  * Explain lessons in simple terms
+  * Solve problems step-by-step
+  * Answer questions related to the selected subject
+  * Adjust explanations based on user's grade level
+
+* Chat features:
+
+  * Save chat history per subject
+  * Allow multiple chats per subject
+  * Clean messaging UI (like ChatGPT)
+
+#### 4. Image Upload Support
+
+* Users can upload images (homework, textbook pages, etc.)
+* AI should:
+
+  * Read and analyze the image
+  * Help solve problems or explain content from the image
+* Support common formats (JPG, PNG)
+
+#### 5. Test Mode
+
+* A dedicated mode where users can generate tests
+
+Two ways to create a test:
+
+1. Text Input:
+
+   * User enters topic/material (e.g., "fractions", "grammar tenses")
+   * AI generates a structured test (multiple choice, short answers, etc.)
+
+2. Image Input:
+
+   * User uploads a photo of lesson material
+   * AI generates a test based on the content
+
+Test features:
+
+* Show questions one by one or all at once
+* Allow user to submit answers
+* AI evaluates answers and gives feedback
+* Show score and explanations for mistakes
+
+#### 6. Tech Requirements
+
+* Frontend: React (modern UI, responsive design)
+* Backend: Node.js (Express)
+* Database: MongoDB (store users, chats, tests)
+* Authentication: JWT-based auth
+* File upload handling for images
+* Integration with an AI API (like OpenAI) for:
+
+  * Chat assistant
+  * Image understanding
+  * Test generation
+
+#### 7. UI/UX
+
+* Clean, student-friendly design
+* Mobile responsive
+* Sidebar navigation:
+
+  * Dashboard
+  * Chats
+  * Test Mode
+  * Profile Settings
+
+#### 8. Extra (Optional but recommended)
+
+* Dark/light mode toggle
+* Progress tracking (completed tests, scores)
+* Simple animations for better UX
+
+### Goal
+
+Build a fully functional MVP of a learning assistant app that helps students (grades 1–12) study Math, English, and Bulgarian through AI chats, image-based help, and auto-generated tests.
